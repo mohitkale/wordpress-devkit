@@ -44,14 +44,14 @@ Same as step 3 for the active theme at `wp-content/themes/<slug>`.
 Check for common misconfigurations:
 
 ```bash
-ls -la wp-config.php 2>&1                        # should be 600 or 640
+ls -la wp-config.php 2>&1                        # 400 or 440 is best; 600 or 640 is fine
 ls -ld wp-content 2>&1                           # should be 755
 ls -la wp-content/uploads 2>&1 | head -5         # should be 755 dirs, 644 files
 ```
 
 Flag:
 
-- `wp-config.php` world-readable (permissions like 644 or 666)
+- `wp-config.php` world-readable (permissions like 644 or 666). The [hardening guide](https://developer.wordpress.org/advanced-administration/security/hardening/) suggests 400 or 440.
 - `wp-content` world-writable
 - PHP files inside `wp-content/uploads/` (indicator of a breach)
 
@@ -62,6 +62,7 @@ If `wp-content/debug.log` exists:
 - Read its size (bytes)
 - Read the last 50 lines
 - Flag repeated fatal errors or PHP errors
+- Warn that the file is inside the web root, and suggest a `WP_DEBUG_LOG` path outside it
 
 If it is missing and `WP_DEBUG_LOG` is true, that is fine; file is created on first log line.
 
@@ -71,9 +72,9 @@ If it is missing and `WP_DEBUG_LOG` is true, that is fine; file is created on fi
 WordPress hardening check
 =========================
 Site root: /var/www/contoso-blog
-WP core:   6.5.3
-PHP:       8.2.15
-wp-cli:    2.10.0
+WP core:   7.2
+PHP:       8.3.15
+wp-cli:    3.0.1
 
 Active plugins (4)
 ------------------

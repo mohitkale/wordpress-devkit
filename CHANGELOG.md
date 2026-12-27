@@ -4,6 +4,25 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.1.1] - 2026-12-27
+
+### Fixed
+
+- The security checklist no longer recommends `maybe_unserialize` for user data, which can allow object injection. It now recommends JSON.
+- Nonce examples unslash and sanitize the value first, and are always paired with a capability check.
+- The checklist explains that the `xmlrpc_enabled` filter does not close XML-RPC, that `the_content` does not sanitize, and that `debug.log` can be readable from the web.
+- `/wordpress-devkit:flush` no longer claims to reset the web server's opcache through WP-CLI, which cannot reach it.
+- The plugin scaffold adds the `Tested up to` header and drops `load_plugin_textdomain()`, which WordPress no longer needs.
+- `wp core download --force` in the debugging guide now keeps the installed version instead of upgrading the site.
+- `claude plugin validate` passes on older Claude Code versions that reject `displayName`.
+
+### Changed
+
+- Block builds use `@wordpress/scripts` 38 and `--source-path`, with the WordPress 6.8 registration call for plugins that have several blocks.
+- New plugins and themes require PHP 8.3. `/wordpress-devkit:doctor` warns below 8.3 and fails below 7.4, the minimum for WordPress 7.
+- The upgrade planner covers PHP 8.4, 8.5, and 8.6.
+- The Docker smoke test uses WordPress 7.2 and WP-CLI 3.0, and now runs on every pull request.
+
 ## [1.1.0] - 2026-07-28
 
 ### Added

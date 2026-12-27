@@ -1,11 +1,11 @@
 ---
-description: Clear WordPress caches in one pass. Runs rewrite-rules flush, object-cache flush, transient delete, and opcache reset when wp-cli is available. Use after deploying a plugin or theme update when the site does not reflect the change.
-allowed-tools: Bash(wp rewrite *) Bash(wp cache *) Bash(wp transient *) Bash(wp eval *) Bash(wp --info *) Read
+description: Clear WordPress caches in one pass. Runs rewrite-rules flush, object-cache flush, and expired-transient delete when wp-cli is available, and explains how to reset opcache. Use after deploying a plugin or theme update when the site does not reflect the change.
+allowed-tools: Bash(wp rewrite *) Bash(wp cache *) Bash(wp transient *) Bash(wp --info *) Read
 ---
 
 # Flush WordPress caches
 
-Clear the four most common caching layers in a WordPress install, in order. Stop and report if wp-cli is not available or the cwd is not a WordPress install.
+Clear the three caching layers WP-CLI can reach, in order, then cover opcache. Stop and report if wp-cli is not available or the cwd is not a WordPress install.
 
 ## Pre-flight
 
@@ -43,11 +43,7 @@ wp transient delete --expired 2>&1
 
 If the site uses an external object cache, `transient delete` may be a no-op because transients live in the object cache. Still safe to run.
 
-4. Reset opcache if PHP opcache is enabled (fixes stale bytecode after a file change):
-
-```bash
-wp eval 'if (function_exists("opcache_reset")) { opcache_reset(); echo "opcache reset"; } else { echo "opcache not enabled"; }' 2>&1
-```
+4. Tell the user how to reset opcache if changed PHP files still seem stale. Do not use `wp eval 'opcache_reset();'`: WP-CLI runs in its own PHP process, so that does not clear the web server's cache. Reloading PHP-FPM does (for example `sudo systemctl reload php8.3-fpm`), and many hosts have a button for it. The user runs this step.
 
 ## Output format
 
@@ -57,7 +53,7 @@ WordPress cache flush
 Rewrite rules:     flushed (hard)
 Object cache:      flushed
 Expired transients: 3 deleted
-opcache:           reset
+opcache:           not reachable from WP-CLI; reload PHP-FPM if PHP changes look stale
 
 Next: reload the affected page in a fresh browser to verify the change is live.
 If the issue persists, check:

@@ -8,6 +8,23 @@ It is designed for developers and agencies working on real WordPress sites. It d
 
 ![A real WordPress Docker smoke page, showing the DevKit dynamic block rendered by WordPress.](docs/assets/docker-smoke.png)
 
+## Try it in two minutes
+
+In a terminal:
+
+```bash
+claude plugin marketplace add mohitkale/wordpress-devkit
+claude plugin install wordpress-devkit@wordpress-devkit-marketplace
+```
+
+Then open a WordPress site, theme, or plugin folder in Claude Code and ask for a read-only review:
+
+```text
+/wordpress-devkit:security-audit ./wp-content/plugins/your-plugin
+```
+
+More ways to install are [below](#install). The advice targets WordPress 7.2 and PHP 8.3, checked against the official handbooks in December 2026.
+
 ## Why install it
 
 - Start with WordPress-shaped code, not a generic PHP scaffold. The theme, plugin, and block workflows use WordPress conventions from the first file.
@@ -50,19 +67,19 @@ Download the release artifact built by `scripts/package-plugin.sh`, then launch 
 macOS / Linux:
 
 ```bash
-claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.1.0.zip"
+claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.1.1.zip"
 ```
 
 Windows PowerShell:
 
 ```powershell
-claude --plugin-dir "$HOME\Downloads\wordpress-devkit-1.1.0.zip"
+claude --plugin-dir "$HOME\Downloads\wordpress-devkit-1.1.1.zip"
 ```
 
 Windows Git Bash:
 
 ```bash
-claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.1.0.zip"
+claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.1.1.zip"
 ```
 
 The ZIP is not uploaded to Claude.ai; it is read locally by the Claude Code process for that session. For a persistent install, use the marketplace steps above.
@@ -105,7 +122,7 @@ For a multi-version WordPress or PHP upgrade, ask Claude to create an upgrade pl
 
 ## Tested WordPress flow
 
-The repository includes a lightweight Docker Desktop smoke test. It launches WordPress 6.8.3, PHP 8.3, WP-CLI 2.11, and MariaDB 11.4, then:
+The repository includes a lightweight Docker Desktop smoke test. It launches WordPress 7.2, PHP 8.3, WP-CLI 3.0, and MariaDB 11.4, then:
 
 1. Activates a fixture plugin with a WordPress block registration.
 2. Activates a fixture block theme.
@@ -113,7 +130,7 @@ The repository includes a lightweight Docker Desktop smoke test. It launches Wor
 4. Runs the safe cache commands.
 5. Runs a URL `search-replace` dry run and confirms the stored value did not change.
 
-Run it with Docker Desktop running:
+It runs on every pull request. To run it yourself, start Docker Desktop and then:
 
 ```bash
 tests/docker/smoke.sh

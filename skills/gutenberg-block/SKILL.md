@@ -7,7 +7,7 @@ allowed-tools: Read Write Glob
 
 # Generate a custom Gutenberg block
 
-Create a custom block registered with `block.json` and placed inside a plugin or theme `blocks/` directory. The block works with `@wordpress/scripts` version 30.x for the build step.
+Create a custom block registered with `block.json` and placed inside a plugin or theme `blocks/` directory. The block builds with `@wordpress/scripts` version 38.x, which needs Node 22.22.2 or later in the 22.x line, 24.15 or later in the 24.x line, or 26 and later.
 
 ## Inputs
 
@@ -254,20 +254,32 @@ function acme_forms_register_blocks() {
 }
 ```
 
+If the plugin registers several blocks and requires WordPress 6.8 or later, [one call can register them all](https://developer.wordpress.org/block-editor/getting-started/fundamentals/registration-of-a-block/). Add `--blocks-manifest` to the build command, then:
+
+```php
+add_action( 'init', 'acme_forms_register_blocks' );
+function acme_forms_register_blocks() {
+    wp_register_block_types_from_metadata_collection(
+        __DIR__ . '/build',
+        __DIR__ . '/build/blocks-manifest.php'
+    );
+}
+```
+
 ## Build
 
 Install and build with `@wordpress/scripts` pinned to a known-good version:
 
 ```bash
 npm init -y
-npm install --save-dev @wordpress/scripts@30.26.2
-npx wp-scripts build --webpack-src-dir=blocks --output-path=build
+npm install --save-dev @wordpress/scripts@38.0.1
+npx wp-scripts build --source-path=blocks --output-path=build
 ```
 
 For local development with watch mode:
 
 ```bash
-npx wp-scripts start --webpack-src-dir=blocks --output-path=build
+npx wp-scripts start --source-path=blocks --output-path=build
 ```
 
 ## Example
@@ -289,7 +301,7 @@ It then prints the registration snippet and the two build commands.
 
 ## Do not
 
-- Do not use `apiVersion 2`. New blocks must use `apiVersion 3`.
+- Do not use `apiVersion` 1 or 2. [WordPress 7.1 and later always load the post editor in an iframe](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-api-versions/), and version 3 declares that the block works there. In editor code, use the block element's `ownerDocument` instead of the global `document` and `window`.
 - Do not mix dynamic and static output. A dynamic block's `save` returns `null`. A static block has no `render.php`.
 - Do not hand-write `build/` output. Let `@wordpress/scripts` produce it.
 - Do not echo attributes directly in `render.php`. Always escape with `esc_html`, `esc_attr`, `esc_url`, or `wp_kses_post` based on the context.

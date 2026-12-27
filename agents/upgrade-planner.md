@@ -35,10 +35,17 @@ Minor version upgrades (5.6.1 -> 5.6.10) are always safe and can be done in one 
 
 Breaking changes to watch:
 
-- **PHP 7.x -> 8.0**: strict types on function signatures, `match` expression (not a problem, just new), named arguments, deprecation of `Serializable` interface. Check for plugins using `each()`, `create_function`, `mb_convert_kana` with old flags.
-- **PHP 8.0 -> 8.1**: `readonly` properties (new, not a break), internal functions with nullable parameters now require explicit `?type` in user code. `return` types more strictly enforced on magic methods.
-- **PHP 8.1 -> 8.2**: dynamic property deprecation. A plugin that does `$this->myProp = ...` without declaring `myProp` triggers a deprecation notice.
-- **PHP 8.2 -> 8.3**: `json_validate()` new, deprecation of assigning to `get_class()` return value.
+- **PHP 7.x to 8.0**: built-in functions throw `TypeError` for wrong argument types, and `each()` and `create_function()` are gone.
+- **PHP 8.0 to 8.1**: passing `null` to non-nullable parameters of built-in functions is deprecated. So is implementing `Serializable` without `__serialize()` and `__unserialize()`.
+- **PHP 8.1 to 8.2**: dynamic properties are deprecated. A plugin that sets `$this->myProp` without declaring it triggers a notice. `"${var}"` string interpolation is deprecated too.
+- **PHP 8.2 to 8.3**: `get_class()` and `get_parent_class()` without arguments are deprecated.
+- **PHP 8.3 to 8.4**: implicitly nullable parameters are deprecated. `function foo( Bar $x = null )` must become `?Bar $x = null`. Older plugins do this a lot.
+- **PHP 8.4 to 8.5**: the backtick operator and the cast names `(boolean)`, `(integer)`, and `(double)` are deprecated.
+- **PHP 8.5 to 8.6**: returning from a `finally` block is deprecated.
+
+Deprecations write to the log; they do not stop the site. Read the [PHP migration guide](https://www.php.net/manual/en/appendices.php) for each step for the full list.
+
+Check that WordPress supports the target PHP version in the [compatibility table](https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/). As of December 2026, WordPress 7.0 dropped PHP 7.2 and 7.3, and PHP 8.6 needs WordPress 7.2. If both change, that decides which goes first: a site on PHP 7.2 must upgrade PHP before moving to WordPress 7.
 
 ### Classic plugin risk indicators
 
@@ -95,13 +102,13 @@ For each plugin, review the changelog for breaking changes in the target version
 
 ### Stage 2: PHP upgrade (optional, if target PHP is newer)
 
-Do this after plugin upgrades but before the core upgrade. A mid-flight PHP bump compounds failure modes.
+Do this after plugin upgrades and before the core upgrade, unless the current WordPress version does not support the target PHP version. Then upgrade core first. Never change both at once.
 
-Typical approach: run PHP 7.4 and PHP 8.x in parallel in a staging environment. Cut over staging first, observe for a week, then cut over production.
+Typical approach: run the current and the target PHP version in parallel in a staging environment. Cut over staging first, observe for a week, then cut over production.
 
 ### Stage 3: WP core major upgrade
 
-If the jump spans more than one major version, step through intermediates. Each step includes `wp core update-db`.
+A direct jump normally works. Step through intermediate releases only if the test on staging shows a problem. Run `wp core update-db` after the upgrade.
 
 Run `wp core verify-checksums` after each step to confirm core files are intact.
 

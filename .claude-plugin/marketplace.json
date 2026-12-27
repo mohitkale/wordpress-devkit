@@ -4,14 +4,15 @@
     "name": "Mohit Kale",
     "url": "https://github.com/mohitkale"
   },
-  "description": "Practical WordPress development and troubleshooting workflows for Claude Code.",
+  "metadata": {
+    "description": "Practical WordPress development and troubleshooting workflows for Claude Code."
+  },
   "plugins": [
     {
       "name": "wordpress-devkit",
       "source": "./",
-      "displayName": "WordPress DevKit",
       "description": "Secure WordPress scaffolding, debugging, Gutenberg, migration, and release workflows.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": {
         "name": "Mohit Kale"
       },

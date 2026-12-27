@@ -4,7 +4,7 @@
  * Description: Fixture proving the WordPress DevKit plugin and block instructions against WordPress.
  * Version: 0.1.0
  * Requires at least: 6.6
- * Requires PHP: 8.1
+ * Requires PHP: 8.3
  * Text Domain: devkit-smoke
  */
 

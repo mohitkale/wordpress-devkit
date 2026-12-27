@@ -15,7 +15,13 @@ Run a fixed diagnostic of the local WordPress toolchain.
 php --version 2>&1
 ```
 
-Require PHP 8.1 or later. If PHP is missing, nothing else in this plugin will run.
+Compare the version with these ranges, and check https://www.php.net/supported-versions.php if in doubt:
+
+- 8.3 or later: ok. WordPress.org [recommends 8.3 or greater](https://wordpress.org/about/requirements/).
+- 7.4 to 8.2: warn. WordPress 7.x still runs on these, but PHP itself no longer gets security fixes for them (support for 8.2 ends on 31 December 2026).
+- Below 7.4: fail. WordPress 7.0 and later do not support it.
+
+PHP 8.6 needs [WordPress 7.2 or later](https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/). If PHP is missing locally, the read-only skills still work, but WP-CLI does not.
 
 ```bash
 php -m 2>&1
@@ -54,9 +60,9 @@ composer --version 2>&1
 ```
 WordPress environment
 ---------------------
-PHP:              8.2.15 with mysqli, mbstring, curl, gd, openssl, zip
-wp-cli:           2.10.0 using /usr/bin/php
-WP core (cwd):    6.5.3
+PHP:              8.3.15 with mysqli, mbstring, curl, gd, openssl, zip
+wp-cli:           3.0.1 using /usr/bin/php
+WP core (cwd):    7.2
 WP_DEBUG:         true, log to wp-content/debug.log, no display
 Composer:         2.7.6 (optional)
 
