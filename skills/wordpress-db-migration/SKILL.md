@@ -1,7 +1,6 @@
 ---
-name: db-migration
+name: wordpress-db-migration
 description: Generate safe wp-cli search-replace commands for a WordPress URL migration. Use this when the user is moving a site between environments (staging to production, old domain to new domain), changing the site URL, or needs to rewrite URLs in the database. Produces a dry-run command first and a clear warning about serialized data.
-argument-hint: "<old-url> <new-url>"
 allowed-tools: Read
 ---
 
@@ -11,7 +10,7 @@ Produce the exact wp-cli commands the user should run to migrate URLs in a WordP
 
 ## Inputs
 
-`$ARGUMENTS` is two URLs: the old URL and the new URL.
+You need two URLs: the old URL and the new URL.
 
 Example: `https://staging.acme.com https://acme.com`.
 
@@ -146,7 +145,7 @@ Tell the user to review the plan before running, and to uncomment step 3 only af
 
 ## Example
 
-User runs `/wordpress-devkit:db-migration https://staging.acme.com https://acme.com`.
+The user asks: "Move the database from https://staging.acme.com to https://acme.com."
 
 The skill:
 1. Asks which environment the commands will run against.

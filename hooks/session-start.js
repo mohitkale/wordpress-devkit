@@ -14,18 +14,18 @@ function isDir(rel) {
 const findings = [];
 
 if (has("wp-config.php") || has("wp-config-sample.php")) {
-  findings.push("- WordPress install root detected (wp-config.php). Use `/wordpress-devkit:wp-debug` to diagnose white screens or `/wordpress-devkit:db-migration <old> <new>` for a URL migration.");
+  findings.push("- WordPress install root detected (wp-config.php). Use `/wordpress-devkit:wp-debug` to diagnose white screens or `/wordpress-devkit:wordpress-db-migration <old> <new>` for a URL migration.");
 }
 
 if (isDir("wp-content")) {
-  findings.push("- wp-content directory detected. Use `/wordpress-devkit:security-audit ./wp-content/plugins/<name>` or `./wp-content/themes/<name>` to scan PHP for common vulnerabilities.");
+  findings.push("- wp-content directory detected. Use `/wordpress-devkit:wordpress-security-audit ./wp-content/plugins/<name>` or `./wp-content/themes/<name>` to scan PHP for common vulnerabilities.");
 }
 
 if (has("style.css")) {
   try {
     const css = fs.readFileSync(path.join(cwd, "style.css"), "utf8").slice(0, 2000);
     if (/Theme Name:/i.test(css)) {
-      findings.push("- WordPress theme root detected (style.css has Theme Name header). Use `/wordpress-devkit:security-audit ./` to audit theme PHP, or `/wordpress-devkit:gutenberg-block <name>` to add a block.");
+      findings.push("- WordPress theme root detected (style.css has Theme Name header). Use `/wordpress-devkit:wordpress-security-audit ./` to audit theme PHP, or `/wordpress-devkit:gutenberg-block <name>` to add a block.");
     }
   } catch {}
 }
@@ -36,7 +36,7 @@ try {
     try {
       const head = fs.readFileSync(path.join(cwd, f), "utf8").slice(0, 1500);
       if (/Plugin Name:/i.test(head)) {
-        findings.push("- WordPress plugin root detected (" + f + " has Plugin Name header). Use `/wordpress-devkit:security-audit ./` to scan for nonce, escaping, and SQL issues.");
+        findings.push("- WordPress plugin root detected (" + f + " has Plugin Name header). Use `/wordpress-devkit:wordpress-security-audit ./` to scan for nonce, escaping, and SQL issues.");
         break;
       }
     } catch {}

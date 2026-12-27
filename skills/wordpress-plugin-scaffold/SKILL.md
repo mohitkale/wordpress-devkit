@@ -1,7 +1,6 @@
 ---
-name: plugin-scaffold
+name: wordpress-plugin-scaffold
 description: Scaffold a WordPress plugin. Use this when the user asks to create a new WordPress plugin, start a plugin from scratch, or generate the plugin header and required files. Produces the main plugin file with a valid header, uninstall.php, an includes directory, and readme.txt.
-argument-hint: "[plugin-slug]"
 allowed-tools: Read Write Glob
 ---
 
@@ -11,14 +10,14 @@ Create a minimal, production-ready plugin skeleton with a valid header, an ABSPA
 
 ## Inputs
 
-`$ARGUMENTS` is the plugin slug. It must be lowercase, use hyphens, and match the final plugin directory name. Example: `acme-forms`.
+You need the plugin slug. It must be lowercase, use hyphens, and match the final plugin directory name. Example: `acme-forms`.
 
-If `$ARGUMENTS` is empty, ask for a slug before writing any files.
+If the user did not give one, ask for a slug before writing any files.
 
 ## Workflow
 
 1. Confirm the target directory is `wp-content/plugins/<slug>/`. If the current working directory is not a WordPress install, ask the user where to scaffold the plugin.
-2. Use Glob to check that the target directory does not already contain a file with the plugin header. If it does, stop and ask the user whether to overwrite.
+2. Check that the target directory does not already contain a file with the plugin header. If it does, stop and ask the user whether to overwrite.
 3. Announce each file you are about to write.
 4. Write the five files listed in the Output section.
 5. After writing, remind the user to replace `yourname`, `Your Name`, and the placeholder URLs, then print the activation command (`wp plugin activate <slug>`) and the admin alternative (Plugins > Installed Plugins > Activate).
@@ -190,7 +189,7 @@ node_modules/
 
 ## Example
 
-User runs `/wordpress-devkit:plugin-scaffold acme-forms`.
+The user asks: "Start a new plugin called acme-forms."
 
 The skill writes these files:
 

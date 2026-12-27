@@ -6,6 +6,7 @@ const path = require("path");
 const HOOK = path.join(__dirname, "..", "hooks", "session-start.js");
 const POST_HOOK = path.join(__dirname, "..", "hooks", "post-tool-use.js");
 const FIXTURES = path.join(__dirname, "fixtures");
+const skills = require("./skills.js");
 
 const names = fs.readdirSync(FIXTURES).filter(n => {
   const fixture = path.join(FIXTURES, n);
@@ -102,7 +103,8 @@ for (const testCase of postCases) {
 }
 
 const ROOT = path.join(__dirname, "..");
-const CHECK = path.join(ROOT, "scripts", "submission-check.js");
+// Runs from a copy of the skill folder alone, as it would in another agent.
+const CHECK = path.join(skills.copyAlone("wordpress-submission-check"), "scripts", "submission-check.js");
 const SUBMISSIONS = path.join(__dirname, "submission-fixtures");
 const runCheck = args => {
   const result = require("child_process").spawnSync("node", [CHECK, ...args], { encoding: "utf8" });
@@ -134,7 +136,7 @@ for (const name of fs.readdirSync(SUBMISSIONS)) {
 const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const filesIn = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e =>
   e.isDirectory() ? filesIn(path.join(dir, e.name)) : [path.join(dir, e.name)]);
-const shipped = ["agents", "commands", "hooks", "reference", "skills"].flatMap(filesIn);
+const shipped = ["agents", "commands", "hooks", "skills"].flatMap(filesIn);
 
 function check(name, problems) {
   if (problems.length === 0) {
@@ -166,7 +168,7 @@ const retired = [
 check("examples avoid retired or unsafe advice", shipped.flatMap(f =>
   retired.filter(([pattern]) => pattern.test(read(f))).map(([, fix]) => `${f}: ${fix}`)));
 
-const readme = (read("skills/plugin-scaffold/SKILL.md").match(/```(?:text|txt)?\n(=== [\s\S]*?)```/) || [])[1] || "";
+const readme = (read("skills/wordpress-plugin-scaffold/SKILL.md").match(/```(?:text|txt)?\n(=== [\s\S]*?)```/) || [])[1] || "";
 check("scaffolded readme.txt has the headers WordPress.org needs",
   ["Contributors", "Tags", "Requires at least", "Tested up to", "Requires PHP", "Stable tag", "License"]
     .filter(h => !new RegExp(`^${h}:`, "m").test(readme)).map(h => `missing ${h}`));
@@ -175,7 +177,7 @@ check("scaffolded readme.txt has the headers WordPress.org needs",
 const scaffoldDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "wordpress-devkit-"));
 try {
   const target = path.join(scaffoldDir, "acme-forms");
-  const templates = [...read("skills/plugin-scaffold/SKILL.md").matchAll(/^### (\S+\.(?:php|txt))\n\n```\w*\n([\s\S]*?)^```/gm)];
+  const templates = [...read("skills/wordpress-plugin-scaffold/SKILL.md").matchAll(/^### (\S+\.(?:php|txt))\n\n```\w*\n([\s\S]*?)^```/gm)];
   for (const [, file, content] of templates) {
     fs.mkdirSync(path.dirname(path.join(target, file)), { recursive: true });
     fs.writeFileSync(path.join(target, file), content);
@@ -189,6 +191,8 @@ try {
 } finally {
   fs.rmSync(scaffoldDir, { recursive: true });
 }
+
+for (const [name, problems] of skills.checks({ plugin: "wordpress-devkit", subject: /wordpress|wp|gutenberg/ })) check(name, problems);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

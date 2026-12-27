@@ -4,6 +4,19 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.3.0] - 2026-12-27
+
+### Added
+
+- The skills now work in other agents that read the [Agent Skills](https://agentskills.io) format. Install them with `npx skills add mohitkale/wordpress-devkit`.
+- A portable `plugin.json`, and tests that check every skill against the format and run its script from a copy of the skill folder alone.
+
+### Changed
+
+- Five skills now say "wordpress" in their name: `wordpress-theme-init`, `wordpress-plugin-scaffold`, `wordpress-db-migration`, `wordpress-security-audit`, and `wordpress-submission-check`. Some agents choose a skill by its name alone, and `theme-init` also clashed with a Shopify skill. The old Claude Code commands, such as `/wordpress-devkit:theme-init`, still work.
+- Scripts and reference files moved into the skills that use them. If you ran `scripts/submission-check.js` directly, it is now `skills/wordpress-submission-check/scripts/submission-check.js`.
+- Claude Code now asks before it runs the submission script. The rule that skipped this question used a path that only works in Claude Code.
+
 ## [1.2.0] - 2026-12-27
 
 ### Added

@@ -1,10 +1,10 @@
-# WordPress DevKit for Claude Code
+# WordPress DevKit
 
 Build, diagnose, and ship WordPress work with fewer guessy shortcuts.
 
-WordPress DevKit gives Claude Code focused workflows for the moments that normally cost the most time: starting a safe plugin or block theme, untangling a white screen, reviewing PHP before release, building Gutenberg blocks, and preparing a migration without damaging serialized data.
+WordPress DevKit gives Claude Code, and [other agents](#other-agents), focused workflows for the moments that normally cost the most time: starting a safe plugin or block theme, untangling a white screen, reviewing PHP before release, building Gutenberg blocks, and preparing a migration without damaging serialized data.
 
-It is designed for developers and agencies working on real WordPress sites. It does not connect to your hosting account, database, or analytics service. It works in the project folder you open with Claude Code and asks before anything that could alter a live site.
+It is designed for developers and agencies working on real WordPress sites. It does not connect to your hosting account, database, or analytics service. It works in the project folder you open and asks before anything that could alter a live site.
 
 ![A real WordPress Docker smoke page, showing the DevKit dynamic block rendered by WordPress.](docs/assets/docker-smoke.png)
 
@@ -20,7 +20,7 @@ claude plugin install wordpress-devkit@wordpress-devkit-marketplace
 Then open a WordPress site, theme, or plugin folder in Claude Code and ask for a read-only review:
 
 ```text
-/wordpress-devkit:security-audit ./wp-content/plugins/your-plugin
+/wordpress-devkit:wordpress-security-audit ./wp-content/plugins/your-plugin
 ```
 
 More ways to install are [below](#install). The advice targets WordPress 7.2 and PHP 8.3, checked against the official handbooks in December 2026.
@@ -35,7 +35,7 @@ More ways to install are [below](#install). The advice targets WordPress 7.2 and
 
 ```mermaid
 flowchart LR
-    A["WordPress project"] --> B["Claude Code + WordPress DevKit"]
+    A["WordPress project"] --> B["Your agent + WordPress DevKit"]
     B --> C["Create safely\nTheme, plugin, block"]
     B --> D["Investigate clearly\nLogs, PHP, conflicts"]
     B --> E["Ship confidently\nSecurity, migration, hardening"]
@@ -46,7 +46,7 @@ flowchart LR
 
 ## Install
 
-This is a **Claude Code** plugin. It is not a generic uploadable extension for the Claude desktop chat app. Anthropic supports a ZIP as a temporary Claude Code session load, while a GitHub marketplace is the right path for an install that stays available and receives updates. See Anthropic’s [plugin guide](https://code.claude.com/docs/en/plugins) and [marketplace guide](https://code.claude.com/docs/en/plugin-marketplaces).
+The full plugin is for **Claude Code**. It is not a generic uploadable extension for the Claude desktop chat app. Anthropic supports a ZIP as a temporary Claude Code session load, while a GitHub marketplace is the right path for an install that stays available and receives updates. See Anthropic’s [plugin guide](https://code.claude.com/docs/en/plugins) and [marketplace guide](https://code.claude.com/docs/en/plugin-marketplaces).
 
 ### Recommended: install from GitHub
 
@@ -67,22 +67,34 @@ Download the release artifact built by `scripts/package-plugin.sh`, then launch 
 macOS / Linux:
 
 ```bash
-claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.2.0.zip"
+claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.3.0.zip"
 ```
 
 Windows PowerShell:
 
 ```powershell
-claude --plugin-dir "$HOME\Downloads\wordpress-devkit-1.2.0.zip"
+claude --plugin-dir "$HOME\Downloads\wordpress-devkit-1.3.0.zip"
 ```
 
 Windows Git Bash:
 
 ```bash
-claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.2.0.zip"
+claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.3.0.zip"
 ```
 
 The ZIP is not uploaded to Claude.ai; it is read locally by the Claude Code process for that session. For a persistent install, use the marketplace steps above.
+
+### Other agents
+
+The skills use the open [Agent Skills](https://agentskills.io) format, so other agents that support it, such as Codex and Cursor, can use them too. From your project folder:
+
+```bash
+npx skills add mohitkale/wordpress-devkit
+```
+
+Then ask in plain words, for example "Is ./wp-content/plugins/your-plugin safe to release?" To get one skill only, add `--skill wordpress-security-audit`.
+
+This adds the skills. The commands, agents, and automatic hints are part of the Claude Code plugin. The package follows the format, and each skill is tested on its own outside the plugin, but it has not been tested in Codex or Cursor yet.
 
 ### Develop from this checkout
 
@@ -96,26 +108,26 @@ Run `/help` to confirm the namespaced commands are available.
 
 ## What you can ask for
 
-Use plain language, or call a workflow directly.
+Use plain language, or call a workflow directly. In other agents, use the part after the colon as the skill name. `doctor`, `flush`, and `hardening-check` are only in Claude Code.
 
-| Situation | Ask Claude | Direct workflow |
+| Situation | Ask your agent | Claude Code command |
 | --- | --- | --- |
-| Start a block theme | “Create a block theme named acme-studio in this WordPress install.” | `/wordpress-devkit:theme-init acme-studio` |
-| Start a plugin | “Scaffold a secure plugin named acme-forms.” | `/wordpress-devkit:plugin-scaffold acme-forms` |
+| Start a block theme | “Create a block theme named acme-studio in this WordPress install.” | `/wordpress-devkit:wordpress-theme-init acme-studio` |
+| Start a plugin | “Scaffold a secure plugin named acme-forms.” | `/wordpress-devkit:wordpress-plugin-scaffold acme-forms` |
 | Recover a broken site | “The site returns 500 after a plugin update. Investigate it.” | `/wordpress-devkit:wp-debug site returns 500 after plugin update` |
-| Review release risk | “Audit this plugin for WordPress security issues.” | `/wordpress-devkit:security-audit ./wp-content/plugins/acme-forms` |
+| Review release risk | “Audit this plugin for WordPress security issues.” | `/wordpress-devkit:wordpress-security-audit ./wp-content/plugins/acme-forms` |
 | Add a block | “Create a dynamic latest-posts block.” | `/wordpress-devkit:gutenberg-block latest-post dynamic` |
-| Move a site safely | “Plan a staging-to-production URL migration.” | `/wordpress-devkit:db-migration https://staging.example.com https://example.com` |
+| Move a site safely | “Plan a staging-to-production URL migration.” | `/wordpress-devkit:wordpress-db-migration https://staging.example.com https://example.com` |
 | Check the environment | “Is this WordPress project ready for maintenance?” | `/wordpress-devkit:doctor` |
 | Clear only the common caches | “Flush the WordPress caches after this deploy.” | `/wordpress-devkit:flush` |
-| Submit to WordPress.org | “Is this plugin ready for the WordPress.org directory?” | `/wordpress-devkit:submission-check ./wp-content/plugins/acme-forms` |
+| Submit to WordPress.org | “Is this plugin ready for the WordPress.org directory?” | `/wordpress-devkit:wordpress-submission-check ./wp-content/plugins/acme-forms` |
 | Make a release-readiness pass | “Run the WordPress hardening check.” | `/wordpress-devkit:hardening-check` |
 
-For a multi-version WordPress or PHP upgrade, ask Claude to create an upgrade plan. The specialist checks the current site state, builds a compatibility matrix, and includes a staging-first rollback plan instead of guessing version compatibility.
+For a multi-version WordPress or PHP upgrade, ask Claude Code to create an upgrade plan. The specialist checks the current site state, builds a compatibility matrix, and includes a staging-first rollback plan instead of guessing version compatibility.
 
 ### Check a plugin before you submit it
 
-`submission-check` reads a plugin folder and lists what is likely to send it back from WordPress.org review, with a link to each rule. It needs no PHP or WordPress site. This is a shortened report for a test plugin in this repository:
+`wordpress-submission-check` reads a plugin folder and lists what is likely to send it back from WordPress.org review, with a link to each rule. It needs no PHP or WordPress site. This is a shortened report for a test plugin in this repository:
 
 ```text
 **Not ready: 9 to fix, 5 to review.**
@@ -135,6 +147,7 @@ It comes before the official [Plugin Check](https://wordpress.org/plugins/plugin
 - Migration guidance generates a reviewed plan first. It never runs a database migration for you.
 - Debugging keeps errors out of a production visitor’s screen and avoids printing database credentials or WordPress salts.
 - Cache flushing warns when a production cache rebuild may add load.
+- No agent enforces a safety rule automatically here. The rules are written in each skill as instructions, so they apply in every agent. The hooks in the Claude Code plugin add short hints and block nothing.
 - The session hook only detects local WordPress markers and adds a short in-session hint. It does not send data to a service operated by this project. Details: [PRIVACY.md](PRIVACY.md).
 
 ## Tested WordPress flow

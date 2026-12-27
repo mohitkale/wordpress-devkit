@@ -114,7 +114,7 @@ Run `wp core verify-checksums` after each step to confirm core files are intact.
 
 ### Stage 4: Post-upgrade validation
 
-- Run `/wordpress-devkit:security-audit` against all active plugins. A plugin upgrade can introduce new patterns that pass the security baseline or newly fail.
+- Run `/wordpress-devkit:wordpress-security-audit` against all active plugins. A plugin upgrade can introduce new patterns that pass the security baseline or newly fail.
 - Run `/wordpress-devkit:doctor` and confirm `WP_DEBUG_LOG` has no new fatal errors for 48 hours.
 - Run `/wordpress-devkit:flush` to clear caches.
 - Smoke test the critical pages (home, checkout, admin dashboard, a post edit screen).

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "wordpress-devkit",
+  "version": "1.3.0",
+  "description": "Practical WordPress workflows for secure plugin and theme scaffolds, fatal-error diagnosis, Gutenberg blocks, safe migrations, and release checks.",
+  "author": {
+    "name": "Mohit Kale"
+  },
+  "homepage": "https://github.com/mohitkale/wordpress-devkit",
+  "repository": "https://github.com/mohitkale/wordpress-devkit.git",
+  "license": "MIT",
+  "keywords": [
+    "wordpress",
+    "wp",
+    "php",
+    "theme",
+    "plugin",
+    "gutenberg",
+    "security"
+  ]
+}

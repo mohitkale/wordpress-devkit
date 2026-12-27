@@ -1,6 +1,6 @@
 # Privacy policy: wordpress-devkit (Claude Code plugin)
 
-**Last updated:** 2026-07-28
+**Last updated:** 2026-12-27
 
 **Repository:** https://github.com/mohitkale/wordpress-devkit  
 
@@ -8,7 +8,7 @@
 
 ## Summary
 
-This open source Claude Code plugin is distributed under the MIT License. It does not operate its own online service, analytics backend, or telemetry server. When you use it inside **Claude Code**, how prompts, tool use, and related data are handled is governed by **Anthropic** for the Claude product and account you use.
+This open source Claude Code plugin is distributed under the MIT License. It does not operate its own online service, analytics backend, or telemetry server. When you use it inside **Claude Code**, how prompts, tool use, and related data are handled is governed by **Anthropic** for the Claude product and account you use. If you install the skills in another agent, the privacy terms of that agent's provider apply instead.
 
 ## What this plugin is
 

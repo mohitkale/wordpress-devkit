@@ -1,5 +1,5 @@
 ---
-description: Run the full WordPress hardening and security pass in one command. Chains doctor, security-audit across plugins and themes, file-permission checks, and debug.log sanity. Use after a plugin install, a migration, or before handing a site to a client.
+description: Run the full WordPress hardening and security pass in one command. Chains doctor, wordpress-security-audit across plugins and themes, file-permission checks, and debug.log sanity. Use after a plugin install, a migration, or before handing a site to a client.
 argument-hint: "[site-root]"
 allowed-tools: Bash(php --version *) Bash(wp --info *) Bash(wp core version *) Bash(wp plugin list *) Bash(wp theme list *) Bash(composer --version *) Read Glob Grep
 ---
@@ -29,13 +29,13 @@ wp theme list --status=active --format=csv 2>&1
 
 Parse the output. Report active plugin and theme names for the audit scope.
 
-### Step 3: Security audit on each active plugin (from `security-audit`)
+### Step 3: Security audit on each active plugin (from `wordpress-security-audit`)
 
-For each active plugin in `wp-content/plugins/<slug>`, run the same flow as `/wordpress-devkit:security-audit ./wp-content/plugins/<slug>`. Report FAIL, WARN, and PASS counts per plugin.
+For each active plugin in `wp-content/plugins/<slug>`, run the same flow as `/wordpress-devkit:wordpress-security-audit ./wp-content/plugins/<slug>`. Report FAIL, WARN, and PASS counts per plugin.
 
-Cross-reference findings against `reference/security-checklist.md` for the exact WordPress API to use in suggested fixes.
+Cross-reference findings against `${CLAUDE_PLUGIN_ROOT}/skills/wordpress-security-audit/references/security-checklist.md` for the exact WordPress API to use in suggested fixes.
 
-### Step 4: Security audit on the active theme (from `security-audit`)
+### Step 4: Security audit on the active theme (from `wordpress-security-audit`)
 
 Same as step 3 for the active theme at `wp-content/themes/<slug>`.
 
@@ -120,13 +120,13 @@ WP_DEBUG_DISPLAY: false (ok for production)
 
 Suggested next steps
 --------------------
-1. Fix 2 FAIL findings in acme-forms. See reference/security-checklist.md rules 2, 4, 5.
+1. Fix 2 FAIL findings in acme-forms. See security checklist rules 2, 4, 5.
 2. Sanitize $_SERVER['HTTP_REFERER'] in contoso-blocks template-parts/trackback.php (use esc_url_raw).
-3. Run /wordpress-devkit:security-audit against large third-party plugins separately if you distribute them.
+3. Run /wordpress-devkit:wordpress-security-audit against large third-party plugins separately if you distribute them.
 
 Reference
 ---------
-For the full 20-item security checklist and the exact WordPress API to use for each fix, see `reference/security-checklist.md`.
+For the full 20-item security checklist and the exact WordPress API to use for each fix, see `${CLAUDE_PLUGIN_ROOT}/skills/wordpress-security-audit/references/security-checklist.md`.
 ```
 
 ## Do not
