@@ -82,13 +82,13 @@ jobs:
             echo "hooks.json ok"
           fi
 
-      - name: Hook scripts pass syntax check
+      - name: Scripts pass syntax check
         run: |
-          for f in hooks/*.js; do
+          for f in hooks/*.js scripts/*.js; do
             [ -f "$f" ] || continue
             node -c "$f" || { echo "FAIL: $f syntax error"; exit 1; }
           done
-          echo "hook scripts ok"
+          echo "scripts ok"
 
       - name: No em-dashes in markdown
         run: |

@@ -33,6 +33,8 @@ services:
     image: wordpress:cli-3.0.1-php8.3
     profiles: ["test"]
     entrypoint: ["wp"]
+    # The files belong to the Apache image's www-data user.
+    user: "33:33"
     working_dir: /var/www/html
     environment:
       WORDPRESS_DB_HOST: database:3306
@@ -43,6 +45,7 @@ services:
       - wordpress:/var/www/html
       - ../fixtures/wordpress/wp-content/plugins/devkit-smoke:/var/www/html/wp-content/plugins/devkit-smoke:ro
       - ../fixtures/wordpress/wp-content/themes/devkit-smoke:/var/www/html/wp-content/themes/devkit-smoke:ro
+      - ../submission-fixtures:/submission-fixtures:ro
     depends_on:
       database:
         condition: service_healthy

@@ -102,6 +102,35 @@ for (const testCase of postCases) {
 }
 
 const ROOT = path.join(__dirname, "..");
+const CHECK = path.join(ROOT, "scripts", "submission-check.js");
+const SUBMISSIONS = path.join(__dirname, "submission-fixtures");
+const runCheck = args => {
+  const result = require("child_process").spawnSync("node", [CHECK, ...args], { encoding: "utf8" });
+  return { status: result.status, output: result.stdout + result.stderr };
+};
+
+// The first expected line is the exit code. A line that starts with "!" must not appear.
+for (const name of fs.readdirSync(SUBMISSIONS)) {
+  const dir = path.join(SUBMISSIONS, name);
+  const plugin = fs.readdirSync(dir).find(n => !n.startsWith("."));
+  const argsFile = path.join(dir, ".args");
+  const extra = fs.existsSync(argsFile) ? fs.readFileSync(argsFile, "utf8").trim().split(/\s+/) : [];
+  const [exit, ...lines] = fs.readFileSync(path.join(dir, ".expected-output"), "utf8").trim().split("\n");
+  const { status, output } = runCheck([path.join(dir, plugin), ...extra]);
+  const problems = [
+    ...(exit === `exit ${status}` ? [] : [`expected ${exit}, got exit ${status}`]),
+    ...lines.filter(l => !l.startsWith("!") && !output.includes(l)).map(l => `missing "${l}"`),
+    ...lines.filter(l => l.startsWith("!") && output.includes(l.slice(1))).map(l => `should not contain "${l.slice(1)}"`)
+  ];
+  if (problems.length === 0) {
+    console.log(`PASS submission-check ${name}`);
+    pass++;
+  } else {
+    console.log(`FAIL submission-check ${name}: ${problems.join("; ")}\n${output}`);
+    fail++;
+  }
+}
+
 const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const filesIn = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e =>
   e.isDirectory() ? filesIn(path.join(dir, e.name)) : [path.join(dir, e.name)]);
@@ -141,6 +170,25 @@ const readme = (read("skills/plugin-scaffold/SKILL.md").match(/```(?:text|txt)?\
 check("scaffolded readme.txt has the headers WordPress.org needs",
   ["Contributors", "Tags", "Requires at least", "Tested up to", "Requires PHP", "Stable tag", "License"]
     .filter(h => !new RegExp(`^${h}:`, "m").test(readme)).map(h => `missing ${h}`));
+
+// Write the scaffold's own templates to disk and check them. Only placeholders may be left to fix.
+const scaffoldDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "wordpress-devkit-"));
+try {
+  const target = path.join(scaffoldDir, "acme-forms");
+  const templates = [...read("skills/plugin-scaffold/SKILL.md").matchAll(/^### (\S+\.(?:php|txt))\n\n```\w*\n([\s\S]*?)^```/gm)];
+  for (const [, file, content] of templates) {
+    fs.mkdirSync(path.dirname(path.join(target, file)), { recursive: true });
+    fs.writeFileSync(path.join(target, file), content);
+  }
+  const { output } = runCheck([target, "--wp-version", "7.2"]);
+  const rows = output.split("\n").filter(l => /^\| (?!Problem|---)/.test(l));
+  check("scaffolded plugin only needs its placeholders replaced", [
+    ...(templates.length === 4 ? [] : [`found ${templates.length} templates`]),
+    ...rows.filter(l => !l.includes("still a placeholder"))
+  ]);
+} finally {
+  fs.rmSync(scaffoldDir, { recursive: true });
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

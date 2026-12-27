@@ -49,4 +49,20 @@ compose run --rm cli cache flush
 compose run --rm cli transient delete --expired
 curl --fail --silent --show-error --max-time 20 http://localhost:8088/ | grep -q 'WordPress DevKit smoke block is active'
 
-printf '%s\n' 'Docker WordPress smoke test passed: plugin, block, theme, cache commands, migration dry-run, and front page verified.'
+# The official Plugin Check must agree with our submission check about the fixtures.
+# "Tested up to" is ignored because the fixtures do not follow new WordPress releases.
+plugin_check() {
+  compose run --rm cli plugin check "/submission-fixtures/$1/acme-forms" \
+    --format=csv --fields=type,code,message --ignore-codes=outdated_tested_upto_header 2>&1 || true
+}
+compose run --rm cli plugin install plugin-check --version=2.2.0 --activate
+for fixture in ready header-and-readme code files; do
+  result="$(plugin_check "$fixture")"
+  printf 'Plugin Check on %s:\n%s\n' "$fixture" "$result"
+  case "$fixture" in
+    ready) if printf '%s' "$result" | grep -q '^ERROR'; then exit 1; fi ;;
+    *) printf '%s' "$result" | grep -q '^ERROR' ;;
+  esac
+done
+
+printf '%s\n' 'Docker WordPress smoke test passed: plugin, block, theme, cache commands, migration dry-run, front page, and submission fixtures verified.'

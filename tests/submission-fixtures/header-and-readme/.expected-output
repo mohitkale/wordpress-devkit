@@ -1,0 +1,15 @@
+exit 1
+**Not ready: 9 to fix, 5 to review.**
+`Plugin URI` is still a placeholder
+`Author` is still a placeholder
+Remove `Update URI`
+`Requires PHP` must be a version number only
+usually named after the folder: `acme-forms.php`
+`Text Domain: acme` differs from the folder name
+`Contributors` is still a placeholder
+6 tags; only the first 5 are used
+Use only the major version in `Tested up to`: 6.8
+older than the current WordPress 7.2
+`Stable tag: 1.1.0` does not match `Version: 1.2.0`
+`License: GPLv3 or later` differs from `GPL-2.0-only`
+cut off at 150
