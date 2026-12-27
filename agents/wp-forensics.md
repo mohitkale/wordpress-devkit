@@ -32,7 +32,7 @@ Every report has four parts:
 
 1. **Root cause**: one sentence.
 2. **Evidence**: 3 to 10 lines quoted from the log or the code, with file paths and line numbers.
-3. **Fix**: a concrete change. For code fixes, show the before and after lines. For plugin or theme issues, give the exact wp-cli command (`wp plugin deactivate <slug>` or `wp theme activate twentytwentyfour`).
+3. **Fix**: a concrete change. For code fixes, show the before and after lines. For plugin or theme issues, give the exact wp-cli command (`wp plugin deactivate <slug>` or `wp theme activate <installed default theme>`).
 4. **Next step**: one command the user can run to confirm the fix worked.
 
 ## Rules

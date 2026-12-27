@@ -7,7 +7,7 @@ allowed-tools: Read Grep Glob
 
 # Audit WordPress PHP for common vulnerabilities
 
-Read every PHP file in the target directory and flag the five most common classes of WordPress security bug. The report is grouped into pass, warn, and fail so the user knows what to fix first.
+Read every PHP file in the target directory and flag the six most common classes of WordPress security bug. The report is grouped into pass, warn, and fail so the user knows what to fix first.
 
 ## Inputs
 
@@ -63,7 +63,7 @@ Every handler that reads `$_POST`, writes to the database, or triggers a side ef
 ```php
 check_admin_referer( 'acme_forms_save' );
 check_ajax_referer( 'acme_forms_ajax', 'nonce' );
-wp_verify_nonce( $_POST['_wpnonce'], 'acme_forms_save' );
+wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'acme_forms_save' );
 ```
 
 Also check the form side. Every form must include:
@@ -72,13 +72,13 @@ Also check the form side. Every form must include:
 wp_nonce_field( 'acme_forms_save' );
 ```
 
-Missing nonce on a state-changing handler is a fail. A read-only handler without a nonce is a warn if it reads user input, pass otherwise.
+A nonce does not prove that the user is allowed to act, so rule 5 still applies. Missing nonce on a state-changing handler is a fail. A read-only handler without a nonce is a warn if it reads user input, pass otherwise.
 
 ### Rule 4. Prepared SQL for any query with user input (fail if missing)
 
 Grep for `$wpdb->query`, `$wpdb->get_results`, `$wpdb->get_var`, `$wpdb->get_row`.
 
-For each hit, confirm that any dynamic value is passed through `$wpdb->prepare` with a placeholder (`%s`, `%d`, `%f`). String concatenation into SQL is always a fail.
+For each hit, confirm that any dynamic value is passed through `$wpdb->prepare` with a placeholder (`%s`, `%d`, `%f`, or `%i` for table and column names). String concatenation into SQL is always a fail.
 
 Correct pattern:
 
@@ -97,7 +97,7 @@ $row = $wpdb->get_row( "SELECT * FROM wp_users WHERE ID = " . $_GET['user_id'] )
 
 Queries with only hardcoded values are a pass and do not need `prepare`.
 
-### Rule 5. Capability check on admin actions (warn if missing)
+### Rule 5. Capability check on admin actions (fail if missing)
 
 Grep for functions that change state: `update_option`, `add_option`, `delete_option`, `wp_insert_post`, `wp_delete_post`, `$wpdb->insert`, `$wpdb->update`, `$wpdb->delete`.
 
@@ -123,7 +123,7 @@ $id   = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
 $url  = isset( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : '';
 ```
 
-Fail when request input reaches a sink unchanged. Warn when the context needs a stricter validator (for example, a URL accepted with `sanitize_text_field`) or when a read-only endpoint handles user input without an obvious purpose. A raw superglobal that is only checked with `isset()` before being sanitized is a pass.
+Fail when request input reaches a sink unchanged, or when it is passed to `unserialize()` or `maybe_unserialize()` at all. Warn when the context needs a stricter validator (for example, a URL accepted with `sanitize_text_field`) or when a read-only endpoint handles user input without an obvious purpose. A raw superglobal that is only checked with `isset()` before being sanitized is a pass.
 
 ## Report format
 
@@ -160,7 +160,7 @@ Keep file paths relative to the audited directory. Always include line numbers f
 
 User runs `/wordpress-devkit:security-audit ./wp-content/plugins/acme-forms`.
 
-The skill walks the tree, runs the five rules, and produces the grouped report. The report ends with a one-line summary:
+The skill walks the tree, runs the six rules, and produces the grouped report. The report ends with a one-line summary:
 
 ```
 Summary: 3 fail, 2 warn, 9 pass. Address fails before release.

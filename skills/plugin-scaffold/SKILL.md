@@ -21,7 +21,7 @@ If `$ARGUMENTS` is empty, ask for a slug before writing any files.
 2. Use Glob to check that the target directory does not already contain a file with the plugin header. If it does, stop and ask the user whether to overwrite.
 3. Announce each file you are about to write.
 4. Write the five files listed in the Output section.
-5. After writing, print the activation command (`wp plugin activate <slug>`) and the admin alternative (Plugins > Installed Plugins > Activate).
+5. After writing, remind the user to replace `yourname`, `Your Name`, and the placeholder URLs, then print the activation command (`wp plugin activate <slug>`) and the admin alternative (Plugins > Installed Plugins > Activate).
 
 ## Naming convention
 
@@ -45,13 +45,12 @@ Write exactly these files relative to the plugin root.
  * Description:       Short description of what the plugin does.
  * Version:           0.1.0
  * Requires at least: 6.6
- * Requires PHP:      8.1
+ * Requires PHP:      8.3
  * Author:            Your Name
  * Author URI:        https://example.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       acme-forms
- * Domain Path:       /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -94,11 +93,7 @@ class Acme_Forms {
     }
 
     private function __construct() {
-        add_action( 'init', array( $this, 'load_textdomain' ) );
-    }
-
-    public function load_textdomain() {
-        load_plugin_textdomain( 'acme-forms', false, basename( ACME_FORMS_PATH ) . '/languages' );
+        // Register hooks here. WordPress loads translations for the plugin's text domain by itself.
     }
 
     public static function activate() {
@@ -112,6 +107,12 @@ class Acme_Forms {
     }
 }
 ```
+
+Notes on the header values:
+
+- Leave out `Plugin URI` and `Author URI` if there is no real page yet. Do not ship the `example.com` placeholders.
+- `Requires PHP: 8.3` matches what [WordPress.org recommends](https://wordpress.org/about/requirements/). WordPress 7.2 itself still runs on 7.4. Lower the value only if the plugin is tested on that version.
+- `load_plugin_textdomain()` is not needed: WordPress [loads translations automatically](https://developer.wordpress.org/reference/functions/load_plugin_textdomain/).
 
 ### uninstall.php
 
@@ -145,7 +146,8 @@ delete_option( 'acme_forms_version' );
 Contributors: yourname
 Tags: forms, contact
 Requires at least: 6.6
-Requires PHP: 8.1
+Tested up to: 7.2
+Requires PHP: 8.3
 Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -172,6 +174,8 @@ Yes.
 = 0.1.0 =
 * Initial release.
 ```
+
+`Tested up to` is required for the plugin directory and belongs only in `readme.txt`. Set it to a WordPress version the plugin was really tested on, never above the current release or release candidate. Check the current release at https://wordpress.org/download/releases/ instead of assuming.
 
 ### .gitignore
 

@@ -27,10 +27,13 @@ Add this line right after the file's header comment (for plugins) or right after
 - `esc_textarea($str)` for content inside `<textarea>`
 - `wp_kses_post($html)` for rich content that must allow HTML; strips dangerous tags
 - `wp_kses($html, $allowed_tags)` for fine-grained tag allowlists
+- `esc_xml($str)` for XML output
+
+[Escape as late as possible](https://developer.wordpress.org/apis/security/escaping/), ideally in the same statement that prints the value. `sanitize_*` functions and `esc_url_raw()` prepare data for storage; they are not output escaping. `__()` and `_e()` do not escape either; use `esc_html__()` and `esc_html_e()`.
 
 **Anti-pattern**: `echo $user_input;` anywhere. Always wrap with the right `esc_*`.
 
-**Exception**: content already run through `the_content` filter (which applies `wp_kses_post`-like filtering) when rendered via template tags like `the_content()` and `the_excerpt()`. Do not re-escape these.
+**Exception**: do not re-escape template tags that print HTML on purpose, such as `the_content()` and `the_excerpt()`. This is not because they are filtered on output: WordPress filters post content when it is saved, and only for users [without the `unfiltered_html` capability](https://developer.wordpress.org/reference/functions/kses_init/). Never treat `apply_filters('the_content', $untrusted)` as a sanitizer.
 
 ## 3. Sanitize on input
 
@@ -49,7 +52,11 @@ Add this line right after the file's header comment (for plugins) or right after
 - `sanitize_hex_color($color)` for color codes
 - `sanitize_file_name($name)` for filenames (strips slashes, special chars)
 
-**Anti-pattern**: `$name = $_POST['name'];` followed by any use of `$name`. Always sanitize at the boundary.
+- `sanitize_url($url)` for URLs that will be stored or redirected to
+
+WordPress adds slashes to request data, so unslash first: `sanitize_text_field(wp_unslash($_POST['name']))`.
+
+**Anti-pattern**: `$name = $_POST['name'];` followed by any use of `$name`. Always sanitize at the boundary. Read only the keys you need; do not loop over all of `$_POST`.
 
 ## 4. Prepare all SQL
 
@@ -60,7 +67,8 @@ Add this line right after the file's header comment (for plugins) or right after
 ```php
 $results = $wpdb->get_results(
   $wpdb->prepare(
-    "SELECT * FROM {$wpdb->prefix}orders WHERE user_id = %d AND status = %s",
+    "SELECT * FROM %i WHERE user_id = %d AND status = %s",
+    $wpdb->prefix . 'orders',
     $user_id,
     $status
   )
@@ -74,6 +82,8 @@ Placeholder types:
 - `%s` string (quoted automatically)
 - `%i` identifier (table or column name, WordPress 6.2+)
 
+For an `IN (...)` list, build one placeholder per value with `array_fill()` and pass the values to `prepare()`. For `LIKE`, wrap the value in `$wpdb->esc_like()` first.
+
 **Anti-pattern**: `"SELECT * FROM wp_users WHERE login = '$login'"`. String concatenation is a SQL injection waiting to happen.
 
 ## 5. Verify nonces on every state-changing request
@@ -86,6 +96,9 @@ Placeholder types:
 add_action('wp_ajax_my_save', 'my_save_handler');
 function my_save_handler() {
   check_ajax_referer('my_save_nonce', '_wpnonce');
+  if (!current_user_can('manage_options')) {
+    wp_send_json_error(null, 403);
+  }
   // ...
 }
 ```
@@ -99,10 +112,12 @@ Client side creates nonce with `wp_create_nonce('my_save_nonce')` and posts it a
 wp_nonce_field('my_form_action', '_wpnonce');
 
 // In form handler:
-if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_key($_POST['_wpnonce']), 'my_form_action')) {
+if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'my_form_action')) {
   wp_die('Invalid nonce');
 }
 ```
+
+A nonce protects against forged requests. It is [never authentication or authorization](https://developer.wordpress.org/apis/security/nonces/), so always pair it with a capability check (rule 6).
 
 **Pattern for REST**:
 
@@ -124,7 +139,7 @@ Use `permission_callback` on `register_rest_route`. WP REST handles the `X-WP-No
 
 ```php
 if (!current_user_can('manage_options')) {
-  wp_die(__('Insufficient permissions.', 'textdomain'), 403);
+  wp_die(esc_html__('Insufficient permissions.', 'textdomain'), 403);
 }
 ```
 
@@ -139,7 +154,7 @@ Check capabilities, not roles. `current_user_can('administrator')` works but is 
 ```php
 $upload = wp_handle_upload($_FILES['file'], ['test_form' => false]);
 if (isset($upload['error'])) {
-  wp_die($upload['error']);
+  wp_die(esc_html($upload['error']));
 }
 // $upload['file'] is the absolute path; $upload['url'] is the public URL
 ```
@@ -147,6 +162,8 @@ if (isset($upload['error'])) {
 `wp_handle_upload` enforces the allowed MIME type allowlist and size limits from WP settings.
 
 **Anti-pattern**: directly using `move_uploaded_file($_FILES['file']['tmp_name'], ABSPATH . $_FILES['file']['name'])`. Trusts the client's filename and MIME.
+
+Never define or honor `ALLOW_UNFILTERED_UPLOADS`. WordPress.org [does not accept it](https://developer.wordpress.org/plugins/wordpress-org/common-issues/) in plugins. To allow one more safe file type, use the `upload_mimes` filter.
 
 ## 8. XSS in options and metadata
 
@@ -178,7 +195,8 @@ Any form that creates, updates, or deletes data on behalf of a logged-in user ne
 **Fix**: use `wp_safe_redirect`, which only allows redirects to the current host and allowed hosts (configurable via the `allowed_redirect_hosts` filter).
 
 ```php
-wp_safe_redirect(sanitize_url($_GET['redirect']));
+$target = isset($_GET['redirect']) ? sanitize_url(wp_unslash($_GET['redirect'])) : home_url('/');
+wp_safe_redirect($target);
 exit;
 ```
 
@@ -207,11 +225,13 @@ The `db-migration` skill generates these commands correctly.
 **Fix**: in production `wp-config.php`:
 
 ```php
-define('WP_DEBUG', true);              // optional; keep logs
-define('WP_DEBUG_LOG', true);          // logs to wp-content/debug.log
+define('WP_DEBUG', true);              // only while investigating
+define('WP_DEBUG_LOG', '/path/outside/web-root/wp-errors.log');
 define('WP_DEBUG_DISPLAY', false);     // do not render errors in page
 @ini_set('display_errors', 0);
 ```
+
+`define('WP_DEBUG_LOG', true)` writes to `wp-content/debug.log`, which many servers will hand to anyone who asks for the URL. [Set a path](https://developer.wordpress.org/advanced-administration/debug/debug-wordpress/) outside the web root, or block the file in the server configuration. Turn `WP_DEBUG` off again afterwards.
 
 ## 14. Plugin file inclusion
 
@@ -221,15 +241,17 @@ define('WP_DEBUG_DISPLAY', false);     // do not render errors in page
 
 ## 15. XML-RPC
 
-**Look for**: plugins that do not explicitly disable `xmlrpc.php`.
+**Look for**: a site that exposes `xmlrpc.php` and does not use it. This is a site setting, not a flaw to report in a plugin.
 
-**Context**: XML-RPC is not a vulnerability by itself, but is the most common brute-force target. Disable it unless the site specifically needs it (Jetpack, the WP mobile app).
+**Context**: XML-RPC is not a vulnerability by itself, but it is a common brute-force target. Check whether the site needs it (for example, for Jetpack) before restricting it.
 
 **Fix** (in `functions.php`):
 
 ```php
 add_filter('xmlrpc_enabled', '__return_false');
 ```
+
+Despite its name, this filter [only turns off the methods that need a login](https://developer.wordpress.org/reference/hooks/xmlrpc_enabled/). Pingbacks still work. To close the endpoint completely, block `xmlrpc.php` in the web server.
 
 ## 16. Secrets in code
 
@@ -262,22 +284,24 @@ register_rest_route('my/v1', '/post/(?P<id>\d+)', [
       'sanitize_callback' => 'absint',
     ],
   ],
-  'permission_callback' => fn() => current_user_can('read'),
+  'permission_callback' => fn($request) => current_user_can('read_post', $request['id']),
   'callback' => 'my_get_post',
 ]);
 ```
+
+`permission_callback` is required. Check access to the specific object, not only that someone is logged in. Use `__return_true` only for data that is meant to be public.
 
 ## 19. Deprecated functions
 
 WordPress functions marked deprecated may remain available but are not maintained. Security audits should flag:
 
-- `mysql_*` (use `$wpdb`)
-- `serialize()` / `unserialize()` on user data (use `maybe_unserialize` or `wp_json_encode`)
+- `mysql_*` (removed in PHP 7; use `$wpdb`)
+- `unserialize()` or `maybe_unserialize()` on data a user can influence. Both can create objects and lead to code execution, and PHP warns against it [even with `allowed_classes` set](https://www.php.net/manual/en/function.unserialize.php). Exchange data as JSON with `wp_json_encode()` and `json_decode()`.
 - `wp_hash_password` with manual verify (use `wp_check_password`)
 
 ## 20. Plugin activation and uninstall
 
-**Activation hook**: `register_activation_hook` is for schema setup. Avoid putting data-modifying code that runs on every plugin update there.
+**Activation hook**: `register_activation_hook` is for first-time setup. It does not run when a plugin is updated, so compare a stored version number on load to decide when to migrate the schema.
 
 **Uninstall**: prefer `uninstall.php` (runs on Delete, not on Deactivate) over `register_uninstall_hook` when there is anything to clean up.
 

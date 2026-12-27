@@ -19,7 +19,7 @@ Use the description to prioritize which branch of the workflow to start from.
 
 ### Step 1. Enable WP_DEBUG safely
 
-If `wp-config.php` is available, read it and look for existing `WP_DEBUG` constants. Ask the user to add or update these three lines above the `/* That's all, stop editing! */` line:
+If `wp-config.php` is available, read it and look for existing `WP_DEBUG` constants. Ask the user to add or update these lines above the `/* That's all, stop editing! */` line:
 
 ```php
 define( 'WP_DEBUG', true );
@@ -29,7 +29,7 @@ define( 'WP_DEBUG_DISPLAY', false );
 ```
 
 Explanations:
-- `WP_DEBUG_LOG = true` writes errors to `wp-content/debug.log` instead of the screen.
+- `WP_DEBUG_LOG = true` writes errors to `wp-content/debug.log` instead of the screen. That file may be readable from the web, so on a public site use a path outside the web root instead: `define( 'WP_DEBUG_LOG', '/path/outside/web-root/wp-errors.log' );`.
 - `WP_DEBUG_DISPLAY = false` and `display_errors = 0` keep errors out of the HTML response, which matters on a production site.
 
 Reload the broken page once to trigger the error, then read the log.
@@ -53,16 +53,16 @@ Extract:
 
 | Signal in debug.log | Root cause | Fix |
 |---|---|---|
-| `Allowed memory size of N bytes exhausted` | PHP memory limit | Raise `WP_MEMORY_LIMIT` in `wp-config.php` to `256M` and, if still failing, `php_value memory_limit` in `.htaccess` or `php.ini`. |
+| `Allowed memory size of N bytes exhausted` | PHP memory limit | Raise `WP_MEMORY_LIMIT` in `wp-config.php` to `256M` and, if still failing, `memory_limit` in `php.ini`. |
 | Error path contains `wp-content/plugins/<slug>/` | Plugin fatal or plugin conflict | Rename the plugin folder over SFTP or run `wp plugin deactivate <slug>` to confirm. If the site recovers, the plugin is the cause. |
-| Error path contains `wp-content/themes/<slug>/` | Theme fatal | Switch to a default theme with `wp theme activate twentytwentyfour`. If the site recovers, the theme is the cause. |
+| Error path contains `wp-content/themes/<slug>/` | Theme fatal | List themes with `wp theme list`, then switch to an installed default theme (named `twentytwenty...`) with `wp theme activate <slug>`. If the site recovers, the theme is the cause. |
 | `syntax error` or `Parse error` in any path | Bad PHP edit | Revert the last change to that file. Parse errors always point to a specific line. |
-| `requires PHP version X or higher` or `cannot redeclare` on a core function | PHP version mismatch | Check the hosting PHP version. Plugins often require PHP 8.0 or 8.1. Downgrade the plugin or upgrade PHP. |
-| Path contains `wp-includes/` with `Call to undefined function` | Missing or corrupt core file | Reinstall core with `wp core download --force --skip-content`. |
+| `requires PHP version X or higher` or `cannot redeclare` on a core function | PHP version mismatch | Check the hosting PHP version. Compare it with the plugin's `Requires PHP` header. Prefer upgrading PHP to 8.3 or later. |
+| Path contains `wp-includes/` with `Call to undefined function` | Missing or corrupt core file | Reinstall the same version with `wp core download --version=<current version> --force --skip-content`. Without `--version` this installs the latest release, which is an unplanned upgrade. |
 
 ### Step 4. Confirm the fix
 
-After the suggested change, ask the user to reload the page. If the page recovers, revert `WP_DEBUG_DISPLAY` back to whatever it was (most production sites leave it unset or false). Keep `WP_DEBUG_LOG` on if the user wants continued visibility.
+After the suggested change, ask the user to reload the page. If the page recovers, revert `WP_DEBUG_DISPLAY` back to whatever it was (most production sites leave it unset or false). Turn `WP_DEBUG` off on a production site once the cause is fixed.
 
 If the site is still broken, re-read the log. A second error often surfaces only after the first one is fixed.
 

@@ -101,5 +101,46 @@ for (const testCase of postCases) {
   }
 }
 
+const ROOT = path.join(__dirname, "..");
+const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
+const filesIn = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e =>
+  e.isDirectory() ? filesIn(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+const shipped = ["agents", "commands", "hooks", "reference", "skills"].flatMap(filesIn);
+
+function check(name, problems) {
+  if (problems.length === 0) {
+    console.log(`PASS advice ${name}`);
+    pass++;
+  } else {
+    console.log(`FAIL advice ${name}: ${problems.join("; ")}`);
+    fail++;
+  }
+}
+
+const values = (files, pattern) => new Set(files.flatMap(f => [...read(f).matchAll(pattern)].map(m => m[1])));
+
+const scriptPins = values(shipped, /@wordpress\/scripts@(\d[\d.]*\d)/g);
+check("@wordpress/scripts is pinned to one version",
+  scriptPins.size === 1 ? [] : [`found ${[...scriptPins].join(", ") || "none"}`]);
+
+const phpFloors = values(shipped, /Requires PHP:\s*(\d+\.\d+)/g);
+check("scaffolds agree on Requires PHP",
+  phpFloors.size === 1 ? [] : [`found ${[...phpFloors].join(", ") || "none"}`]);
+
+const retired = [
+  [/--webpack-src-dir/, "use --source-path"],
+  [/^\s*load_plugin_textdomain\(/m, "WordPress loads translations itself"],
+  [/^wp eval .*opcache_reset/m, "WP-CLI cannot reset the web server's opcache"],
+  [/use `maybe_unserialize/, "maybe_unserialize is unsafe for user data"],
+  [/wp_verify_nonce\(\s*(?:sanitize_key\()?\s*\$_POST/, "unslash and sanitize the nonce first"]
+];
+check("examples avoid retired or unsafe advice", shipped.flatMap(f =>
+  retired.filter(([pattern]) => pattern.test(read(f))).map(([, fix]) => `${f}: ${fix}`)));
+
+const readme = (read("skills/plugin-scaffold/SKILL.md").match(/```(?:text|txt)?\n(=== [\s\S]*?)```/) || [])[1] || "";
+check("scaffolded readme.txt has the headers WordPress.org needs",
+  ["Contributors", "Tags", "Requires at least", "Tested up to", "Requires PHP", "Stable tag", "License"]
+    .filter(h => !new RegExp(`^${h}:`, "m").test(readme)).map(h => `missing ${h}`));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

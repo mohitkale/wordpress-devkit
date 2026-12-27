@@ -37,7 +37,7 @@ Author: Your Name
 Author URI: https://example.com
 Description: A minimal WordPress block theme.
 Requires at least: 6.6
-Requires PHP: 8.1
+Requires PHP: 8.3
 Version: 0.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
