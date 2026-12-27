@@ -386,7 +386,7 @@ function checkPlugin({ root, wpVersion }) {
     manual.push("Data is sent to another server only after the user agrees, or because the user set up that service.");
   }
   manual.push(
-    "All output is escaped, all input is sanitized, and every action checks a nonce and a capability. Run `/wordpress-devkit:security-audit` for this.",
+    "All output is escaped, all input is sanitized, and every action checks a nonce and a capability. The `wordpress-security-audit` skill checks for this.",
     "Functions, classes, options, and hooks share a unique prefix of at least 4 characters.",
     `The name and slug \`${slug}\` do not start with someone else's trademark, and the slug is free.`,
     "The plugin is complete, nothing in it is locked behind a payment, and all bundled code and images are GPL-compatible."

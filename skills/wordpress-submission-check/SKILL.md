@@ -1,8 +1,7 @@
 ---
-name: submission-check
+name: wordpress-submission-check
 description: Check whether a WordPress plugin is ready to submit to the WordPress.org plugin directory. Use this when the user wants to publish, submit, or list a plugin on WordPress.org, asks if a plugin will pass review, or wants its readme.txt, plugin header, and release files checked. Reports what to fix, what to review, and what only a person can confirm.
-argument-hint: "[path to plugin folder]"
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/submission-check.js" *) Read Glob Grep
+allowed-tools: Read Glob Grep
 ---
 
 # Check a plugin before submitting it to WordPress.org
@@ -11,17 +10,17 @@ Find the problems that commonly send a plugin back from review, before the user 
 
 ## Inputs
 
-`$ARGUMENTS` is the plugin folder, for example `wp-content/plugins/acme-forms`. If it is empty, use the current folder when it has a PHP file with a `Plugin Name` header. Otherwise ask.
+You need the plugin folder, for example `wp-content/plugins/acme-forms`. If the user did not name one, use the current folder when it has a PHP file with a `Plugin Name` header. Otherwise ask.
 
 The folder name is treated as the plugin's slug.
 
 ## Workflow
 
 1. Find the current WordPress version at https://wordpress.org/download/releases/, or ask the user. Do not rely on memory. If you cannot find it, leave out `--wp-version`; the report then lists it as something to confirm.
-2. Run the script:
+2. Run the script. The script is in this skill's folder. Replace `<skill-folder>` with the full path of the folder that holds this file, and run it from the user's project so that relative paths still work:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/submission-check.js" <plugin-folder> --wp-version <version>
+node "<skill-folder>/scripts/submission-check.js" <plugin-folder> --wp-version <version>
 ```
 
 3. Show the report. Do not leave out rows or change the verdict.

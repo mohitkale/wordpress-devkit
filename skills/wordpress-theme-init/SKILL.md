@@ -1,7 +1,6 @@
 ---
-name: theme-init
+name: wordpress-theme-init
 description: Scaffold a modern WordPress block theme. Use this when the user asks to create a new WordPress theme, start a block theme, or set up theme.json and the required files for full-site editing. Produces theme.json, style.css, functions.php, and a starter templates/index.html.
-argument-hint: "[theme-slug]"
 allowed-tools: Read Write Glob
 ---
 
@@ -11,14 +10,14 @@ Create a minimal block theme structured for WordPress theme review and WordPress
 
 ## Inputs
 
-`$ARGUMENTS` is the theme slug. It must be lowercase, use hyphens, and match the final directory name. Example: `acme-blocks`.
+You need the theme slug. It must be lowercase, use hyphens, and match the final directory name. Example: `acme-blocks`.
 
-If `$ARGUMENTS` is empty, ask for a slug before writing any files.
+If the user did not give one, ask for a slug before writing any files.
 
 ## Workflow
 
 1. Confirm the target directory is `wp-content/themes/<slug>/`. If the current working directory is not a WordPress install, ask the user where to scaffold the theme.
-2. Use Glob to check that the target directory does not already contain a `style.css`. If it does, stop and ask the user whether to overwrite.
+2. Check that the target directory does not already contain a `style.css`. If it does, stop and ask the user whether to overwrite.
 3. Announce each file you are about to write.
 4. Write the six files listed in the Output section.
 5. After writing, print the three activation steps (copy into wp-content/themes, log in to /wp-admin, activate under Appearance > Themes).
@@ -45,7 +44,7 @@ Text Domain: acme-blocks
 */
 ```
 
-Replace `Acme Blocks`, `acme-blocks`, and the URIs with values derived from `$ARGUMENTS` and ask the user for the author name and URI if not known. Add a `Tested up to` header only after the theme has been tested against that WordPress release.
+Replace `Acme Blocks`, `acme-blocks`, and the URIs with values derived from the slug, and ask the user for the author name and URI if not known. Add a `Tested up to` header only after the theme has been tested against that WordPress release.
 
 ### theme.json
 
@@ -184,7 +183,7 @@ Replace the `acme_blocks_` prefix to match the slug (convert hyphens to undersco
 
 ## Example
 
-User runs `/wordpress-devkit:theme-init acme-blocks`.
+The user asks: "Create a block theme called acme-blocks."
 
 The skill writes these files:
 

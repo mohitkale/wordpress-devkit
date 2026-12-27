@@ -13,8 +13,7 @@ zip --quiet --recurse-paths "$archive" \
   agents \
   commands \
   hooks \
-  reference \
-  scripts/submission-check.js \
+  plugin.json \
   skills \
   CHANGELOG.md \
   LICENSE \

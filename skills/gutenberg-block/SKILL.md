@@ -1,7 +1,6 @@
 ---
 name: gutenberg-block
 description: Generate a custom Gutenberg block. Use this when the user asks to create a block, add a Gutenberg block to a plugin or theme, or scaffold block.json with edit, save, or render sources. Ask dynamic vs static first. Produces block.json, edit.js, save.js or render.php, style.scss, and a view script when needed.
-argument-hint: "[block-name] [dynamic|static]"
 allowed-tools: Read Write Glob
 ---
 
@@ -11,7 +10,7 @@ Create a custom block registered with `block.json` and placed inside a plugin or
 
 ## Inputs
 
-`$ARGUMENTS` is the block name and an optional type: `testimonial`, `testimonial dynamic`, `pricing static`.
+You need a block name, and a type if the user has one in mind, for example a static `testimonial` block or a dynamic `latest-post` block.
 
 Block names are lowercase, hyphen-separated, and are prefixed with the plugin or theme namespace to produce the final block name, for example `acme/testimonial`.
 
@@ -284,7 +283,7 @@ npx wp-scripts start --source-path=blocks --output-path=build
 
 ## Example
 
-User runs `/wordpress-devkit:gutenberg-block testimonial static`.
+The user asks: "Create a static testimonial block."
 
 The skill writes these files:
 

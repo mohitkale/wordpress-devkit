@@ -11,7 +11,7 @@ process.stdin.on("end", () => {
     const notes = [];
 
     if (/\bwp\s+search-replace\b/.test(cmd) && !/--dry-run/.test(cmd)) {
-      notes.push("Real `wp search-replace` run (no --dry-run flag). If this touched the database, confirm that a backup exists. For URL migrations, `/wordpress-devkit:db-migration <old> <new>` always generates the `--dry-run` step first.");
+      notes.push("Real `wp search-replace` run (no --dry-run flag). If this touched the database, confirm that a backup exists. For URL migrations, `/wordpress-devkit:wordpress-db-migration <old> <new>` always generates the `--dry-run` step first.");
     }
     if (/\bwp\s+search-replace\b/.test(cmd) && /--dry-run/.test(cmd)) {
       notes.push("Dry-run complete. Review the replacement count in the output. If it looks right, repeat without `--dry-run`. Remember serialized data: `--precise` handles PHP serialization; `--recurse-objects` handles nested arrays.");

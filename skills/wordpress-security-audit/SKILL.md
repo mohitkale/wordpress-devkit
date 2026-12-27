@@ -1,7 +1,6 @@
 ---
-name: security-audit
+name: wordpress-security-audit
 description: Audit a WordPress theme or plugin PHP for common vulnerabilities. Use this when the user asks to review a plugin or theme for security, check for XSS, CSRF, SQL injection, or unsafe input handling, or prepare code for submission to wordpress.org. Flags unescaped output, unsafe superglobal handling, missing nonces, unprepared SQL, capability gaps, and missing ABSPATH guards. Produces a grouped pass, warn, and fail report.
-argument-hint: "[path-to-theme-or-plugin]"
 allowed-tools: Read Grep Glob
 ---
 
@@ -11,14 +10,14 @@ Read every PHP file in the target directory and flag the six most common classes
 
 ## Inputs
 
-`$ARGUMENTS` is the directory to audit. Typically `wp-content/themes/<slug>` or `wp-content/plugins/<slug>`.
+You need the directory to audit. Typically `wp-content/themes/<slug>` or `wp-content/plugins/<slug>`.
 
-If `$ARGUMENTS` is empty, ask for the path.
+If the user did not give one, ask for the path.
 
 ## Workflow
 
-1. Use Glob with pattern `$ARGUMENTS/**/*.php` to list every PHP file in scope. Exclude `vendor/`, `node_modules/`, and build output.
-2. For each rule below, run the described Grep pattern and collect the matches. Record the file path, line number, and the matching line.
+1. List every PHP file in that directory. Exclude `vendor/`, `node_modules/`, and build output.
+2. For each rule below, run the described search and collect the matches. Record the file path, line number, and the matching line.
 3. Open any file with a hit to confirm the match is a real issue and not a false positive. A match inside a comment, a string literal used for a fixture, or a code block inside a `<pre>` example is not a real finding.
 4. Group findings into pass, warn, and fail.
 5. Print the grouped report. Put fails first.
@@ -27,7 +26,7 @@ If `$ARGUMENTS` is empty, ask for the path.
 
 ### Rule 1. ABSPATH guard at the top of every PHP file (fail if missing in any loadable file)
 
-Grep for `defined.*ABSPATH` in each PHP file. Files without the guard are at risk of direct access. Exception: files that cannot be called via HTTP (for example, a PHPUnit test file inside `tests/`) are a pass.
+Search for `defined.*ABSPATH` in each PHP file. Files without the guard are at risk of direct access. Exception: files that cannot be called via HTTP (for example, a PHPUnit test file inside `tests/`) are a pass.
 
 Expected pattern at the top of every file:
 
@@ -39,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 ### Rule 2. Output escaping (fail if any dynamic value is echoed unescaped)
 
-Grep pattern: `echo\s+\$` or `<\?=\s*\$`.
+Search for `echo\s+\$` or `<\?=\s*\$`.
 
 For each hit, confirm the variable is not already wrapped in an escaping function. The escape chosen must match the context:
 
@@ -56,7 +55,7 @@ Unescaped output is a fail. Output that uses the wrong escape for the context is
 
 ### Rule 3. Nonce on every state-changing form or AJAX handler (fail if missing)
 
-Grep for `$_POST` or `$_REQUEST` or `admin-ajax.php`.
+Search for `$_POST` or `$_REQUEST` or `admin-ajax.php`.
 
 Every handler that reads `$_POST`, writes to the database, or triggers a side effect must verify a nonce. Check for one of:
 
@@ -76,7 +75,7 @@ A nonce does not prove that the user is allowed to act, so rule 5 still applies.
 
 ### Rule 4. Prepared SQL for any query with user input (fail if missing)
 
-Grep for `$wpdb->query`, `$wpdb->get_results`, `$wpdb->get_var`, `$wpdb->get_row`.
+Search for `$wpdb->query`, `$wpdb->get_results`, `$wpdb->get_var`, `$wpdb->get_row`.
 
 For each hit, confirm that any dynamic value is passed through `$wpdb->prepare` with a placeholder (`%s`, `%d`, `%f`, or `%i` for table and column names). String concatenation into SQL is always a fail.
 
@@ -99,7 +98,7 @@ Queries with only hardcoded values are a pass and do not need `prepare`.
 
 ### Rule 5. Capability check on admin actions (fail if missing)
 
-Grep for functions that change state: `update_option`, `add_option`, `delete_option`, `wp_insert_post`, `wp_delete_post`, `$wpdb->insert`, `$wpdb->update`, `$wpdb->delete`.
+Search for functions that change state: `update_option`, `add_option`, `delete_option`, `wp_insert_post`, `wp_delete_post`, `$wpdb->insert`, `$wpdb->update`, `$wpdb->delete`.
 
 Every state change triggered from a user request must be preceded by a capability check:
 
@@ -113,7 +112,7 @@ Missing capability check on an admin action is a fail. Missing capability check 
 
 ### Rule 6. Validate and sanitize input before use (fail when request input reaches a sink unchanged)
 
-Grep for `$_GET`, `$_POST`, `$_REQUEST`, `$_COOKIE`, `$_FILES`, and `$_SERVER`. A superglobal is not automatically a vulnerability: it must be unslashed and validated or sanitized for its intended use before it reaches output, a query, a file operation, an option update, or a redirect.
+Search for `$_GET`, `$_POST`, `$_REQUEST`, `$_COOKIE`, `$_FILES`, and `$_SERVER`. A superglobal is not automatically a vulnerability: it must be unslashed and validated or sanitized for its intended use before it reaches output, a query, a file operation, an option update, or a redirect.
 
 Expected patterns include:
 
@@ -158,7 +157,7 @@ Keep file paths relative to the audited directory. Always include line numbers f
 
 ## Example
 
-User runs `/wordpress-devkit:security-audit ./wp-content/plugins/acme-forms`.
+The user asks: "Is ./wp-content/plugins/acme-forms safe to release?"
 
 The skill walks the tree, runs the six rules, and produces the grouped report. The report ends with a one-line summary:
 
@@ -168,12 +167,12 @@ Summary: 3 fail, 2 warn, 9 pass. Address fails before release.
 
 ## Reference
 
-For the exact WordPress API to use when suggesting a fix, consult `reference/security-checklist.md` in the plugin root. It is a 20-item checklist covering ABSPATH guards, output escaping by context, input sanitization, SQL preparation, nonces, capability checks, file uploads, XSS, IDOR, CSRF, and more. Read on-demand only when a finding needs a concrete fix recommendation.
+For the exact WordPress API to use when suggesting a fix, read `references/security-checklist.md` in this skill's folder. It is a 20-item checklist covering ABSPATH guards, output escaping by context, input sanitization, SQL preparation, nonces, capability checks, file uploads, XSS, IDOR, CSRF, and more. Read it only when a finding needs a concrete fix recommendation.
 
 ## Do not
 
 - Do not auto-fix the findings. This skill reports only. The user fixes the code and re-runs the audit.
-- Do not flag a file as a fail based on a single grep pattern without reading the surrounding lines. False positives destroy trust.
+- Do not flag a file as a fail based on a single search match without reading the surrounding lines. False positives destroy trust.
 - Do not print secret values from the code, even if they appear to be hardcoded keys. Report the location and the finding, not the value.
 - Do not skip the ABSPATH rule for small files. Every PHP file that can be loaded via HTTP needs the guard.
 - Do not treat every raw superglobal match as a vulnerability. Confirm the data flow and the intended context before reporting it.

@@ -67,9 +67,9 @@ WP_DEBUG:         true, log to wp-content/debug.log, no display
 Composer:         2.7.6 (optional)
 
 Next steps: environment looks healthy. Try:
-- /wordpress-devkit:security-audit ./wp-content/plugins/<name>
+- /wordpress-devkit:wordpress-security-audit ./wp-content/plugins/<name>
 - /wordpress-devkit:wp-debug "site returns 500 after plugin update"
-- /wordpress-devkit:db-migration <old-url> <new-url>
+- /wordpress-devkit:wordpress-db-migration <old-url> <new-url>
 ```
 
 If something is missing, print the exact error and a one-line fix hint.
