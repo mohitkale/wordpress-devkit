@@ -1,0 +1,4 @@
+# Not in the ZIP
+/.distignore
+docs
+*.log

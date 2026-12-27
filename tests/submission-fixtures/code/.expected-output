@@ -1,0 +1,16 @@
+exit 1
+Runs code when opened directly; add `if ( ! defined( 'ABSPATH' ) ) { exit; }` | acme-forms.php |
+from another server; include it in the plugin | acme-forms.php:10, view.php:3 |
+Custom update code; plugins in the directory must update from WordPress.org | acme-forms.php:15 |
+for the whole site; limit it to the function that needs it, or remove it | acme-forms.php:18 |
+Direct cURL calls; use the HTTP API, such as `wp_remote_get()` | acme-forms.php:19 |
+use `wp_handle_upload()` | acme-forms.php:20 |
+for the string and text domain | acme-forms.php:21 |
+`esc_html__()` uses the text domain `other-domain`, not `acme-forms` | acme-forms.php:22 |
+`esc_html_e()` has no text domain; use `'acme-forms'` | acme-forms.php:23 |
+Heredoc or nowdoc hides unescaped output from scanners; use normal strings | acme-forms.php:27 |
+PHP short tag; use `<?php` | view.php:2 |
+Contacts another server (api.example.net)
+Pass `--wp-version` to check it
+!_n()
+!fonts.googleapis.com

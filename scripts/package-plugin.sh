@@ -14,6 +14,7 @@ zip --quiet --recurse-paths "$archive" \
   commands \
   hooks \
   reference \
+  scripts/submission-check.js \
   skills \
   CHANGELOG.md \
   LICENSE \

@@ -4,6 +4,13 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.2.0] - 2026-12-27
+
+### Added
+
+- `/wordpress-devkit:submission-check` checks a plugin's header, `readme.txt`, files, and code against the WordPress.org directory rules before you submit it. It lists what to fix, what to review, and what only you can confirm.
+- Tests for the new check, including one that runs it on the plugin scaffold, and a CI step that compares it with the official Plugin Check.
+
 ## [1.1.1] - 2026-12-27
 
 ### Fixed

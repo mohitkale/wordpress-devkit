@@ -1,0 +1,13 @@
+exit 1
+**Not ready: 3 to fix, 4 to review.**
+Leave hidden files and folders out of the ZIP | .editorconfig |
+Archives, scripts, and binaries are not allowed | build.sh |
+WordPress already includes this library; use its copy | js/jquery.min.js |
+Development folders the plugin does not need to run | tests |
+Unexpected Markdown files in the plugin root | NOTES.md |
+Include `composer.json` with the `vendor` folder
+Minified without the source next to it; include the source or link to it in the readme | js/form.min.js |
+!guide.zip
+!install.log
+!slider
+!cURL

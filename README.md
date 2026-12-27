@@ -67,19 +67,19 @@ Download the release artifact built by `scripts/package-plugin.sh`, then launch 
 macOS / Linux:
 
 ```bash
-claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.1.1.zip"
+claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.2.0.zip"
 ```
 
 Windows PowerShell:
 
 ```powershell
-claude --plugin-dir "$HOME\Downloads\wordpress-devkit-1.1.1.zip"
+claude --plugin-dir "$HOME\Downloads\wordpress-devkit-1.2.0.zip"
 ```
 
 Windows Git Bash:
 
 ```bash
-claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.1.1.zip"
+claude --plugin-dir "$HOME/Downloads/wordpress-devkit-1.2.0.zip"
 ```
 
 The ZIP is not uploaded to Claude.ai; it is read locally by the Claude Code process for that session. For a persistent install, use the marketplace steps above.
@@ -108,9 +108,26 @@ Use plain language, or call a workflow directly.
 | Move a site safely | “Plan a staging-to-production URL migration.” | `/wordpress-devkit:db-migration https://staging.example.com https://example.com` |
 | Check the environment | “Is this WordPress project ready for maintenance?” | `/wordpress-devkit:doctor` |
 | Clear only the common caches | “Flush the WordPress caches after this deploy.” | `/wordpress-devkit:flush` |
+| Submit to WordPress.org | “Is this plugin ready for the WordPress.org directory?” | `/wordpress-devkit:submission-check ./wp-content/plugins/acme-forms` |
 | Make a release-readiness pass | “Run the WordPress hardening check.” | `/wordpress-devkit:hardening-check` |
 
 For a multi-version WordPress or PHP upgrade, ask Claude to create an upgrade plan. The specialist checks the current site state, builds a compatibility matrix, and includes a staging-first rollback plan instead of guessing version compatibility.
+
+### Check a plugin before you submit it
+
+`submission-check` reads a plugin folder and lists what is likely to send it back from WordPress.org review, with a link to each rule. It needs no PHP or WordPress site. This is a shortened report for a test plugin in this repository:
+
+```text
+**Not ready: 9 to fix, 5 to review.**
+
+| Problem                                                               | Where      |
+| `Plugin URI` is still a placeholder                                   | main.php   |
+| Remove `Update URI`; the directory provides updates                   | main.php   |
+| `Tested up to: 6.8.3` is older than the current WordPress 7.2         | readme.txt |
+| `Stable tag: 1.1.0` does not match `Version: 1.2.0` in main.php       | readme.txt |
+```
+
+It comes before the official [Plugin Check](https://wordpress.org/plugins/plugin-check/), not instead of it, and it cannot promise approval.
 
 ## What stays safe by default
 
@@ -129,6 +146,7 @@ The repository includes a lightweight Docker Desktop smoke test. It launches Wor
 3. Renders the dynamic block on a real WordPress front page, shown in the screenshot above.
 4. Runs the safe cache commands.
 5. Runs a URL `search-replace` dry run and confirms the stored value did not change.
+6. Runs the official Plugin Check on the submission test plugins and confirms that it agrees about which ones are ready.
 
 It runs on every pull request. To run it yourself, start Docker Desktop and then:
 
